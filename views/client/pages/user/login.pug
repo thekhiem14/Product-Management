@@ -1,38 +1,14 @@
 extends ../../layouts/default.pug
-include ../../mixins/alert.pug
+include ../../mixins/auth.pug
 
 block main
-  +alert-error(5000)
-
   .container.my-5
-    .row.justify-content-center
-      .col-8
-        h1(class="text-center") Đăng nhập tài khoản
-        form(
-          action="/user/login"
-          method="POST"
-        )
-          div(class="form-group")
-            label(for="email") Email
-            input(
-              type="email"
-              class="form-control"
-              id="email"
-              name="email"
-              required
-            )
-          div(class="form-group")
-            label(for="password") Mật khẩu
-            input(
-              type="password"
-              class="form-control"
-              id="password"
-              name="password"
-              required
-            )
-          div(class="form-group")
-            button(
-              type="submit"
-              class="btn btn-primary btn-block"
-            ) Đăng nhập
+    .panel.auth-card
+      h1.h3.fw-bold.text-center.mb-4 Đăng nhập tài khoản
+      form(action="/user/login", method="POST")
+        +field("Email", "email", "email", "email")
+        +field("Mật khẩu", "password", "password", "current-password")
+        button.btn.btn-primary.w-100(type="submit") Đăng nhập
+      .d-flex.justify-content-between.mt-3
         a(href="/user/password/forgot") Quên mật khẩu?
+        a(href="/user/register") Tạo tài khoản

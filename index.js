@@ -11,6 +11,7 @@ const { Server } = require('socket.io')
 require("dotenv").config()
 
 const database = require("./config/database")
+const seedDemo = require("./seed/demo")
 
 const systemConfig = require("./config/system")
 
@@ -48,20 +49,36 @@ app.use('/tinymce', express.static(path.join(__dirname, 'node_modules', 'tinymce
 
 app.locals.prefixAdmin = systemConfig.prefixAdmin
 app.locals.moment = moment
+app.locals.money = (value) => "$" + Number(value || 0).toLocaleString("en-US")
 // Khai báo biến prefixAdmin
 
 
 
 app.use(express.static(`${__dirname}/public`))
 
+// Lần khởi động đầu tiên: thêm dữ liệu demo và ẩn dữ liệu cũ (không xóa).
+// Muốn tắt: đặt biến môi trường SEED_DEMO=off
+let seeding
+app.use((req, res, next) => {
+     if (process.env.SEED_DEMO === "off") return next()
+     seeding = seeding || seedDemo({ hideOld: true })
+          .then((result) => console.log("Seed demo:", JSON.stringify(result)))
+          .catch((error) => console.error("Seed demo lỗi:", error.message))
+     // Không bắt người xem chờ quá 8 giây
+     let timer
+     const timeout = new Promise((resolve) => { timer = setTimeout(resolve, 8000) })
+     Promise.race([seeding, timeout]).then(() => { clearTimeout(timer); next() })
+})
+
 // Route
 routeAdmin(app)
 route(app)
-// app.get("*", (req, res) => {
-//      res.render("client/pages/error/404", {
-//           pageTitle: "404 Not Found"
-//      })
-// })
+// Trang 404 cho đường dẫn không tồn tại
+app.use((req, res) => {
+     res.status(404).render("client/pages/error/404", {
+          pageTitle: "Không tìm thấy trang"
+     })
+})
 
 server.listen(port ,() => {
      console.log(`Da truy cap vao http://localhost:${port}`)

@@ -1,0 +1,4 @@
+mixin field(label, name, type, autocomplete)
+  .mb-3
+    label.form-label(for=name) #{label}
+    input.form-control(type=type, id=name, name=name, autocomplete=autocomplete, required)&attributes(attributes)

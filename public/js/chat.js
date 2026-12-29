@@ -28,6 +28,9 @@ if(formSendData){
 }
 // End CLIENT_SEND_MESSAGE
 
+// Không cho nội dung người dùng chạy như HTML
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))
+
 // SERVER_RETURN_MESSAGE
 socket.on("SERVER_RETURN_MESSAGE", (data) => {
   const myId = document.querySelector("[my-id]").getAttribute("my-id")
@@ -42,12 +45,12 @@ socket.on("SERVER_RETURN_MESSAGE", (data) => {
   if(myId == data.userId){
     div.classList.add("inner-outgoing")
   } else{
-    htmlFullName = `<div class="inner-name">${data.fullName}</div>`
+    htmlFullName = `<div class="inner-name">${escapeHtml(data.fullName)}</div>`
     div.classList.add("inner-incoming")
   }
   
   if(data.content){
-    htmlContent = `<div class="inner-content">${data.content}</div>`
+    htmlContent = `<div class="inner-content">${escapeHtml(data.content)}</div>`
   }
 
   if(data.images.length > 0){
@@ -147,7 +150,7 @@ if(elementListTyping){
         boxTyping.setAttribute("user-id", data.userId)
   
         boxTyping.innerHTML = `
-          <div class="inner-name">${data.fullName}</div>
+          <div class="inner-name">${escapeHtml(data.fullName)}</div>
           <div class="inner-dots">
             <span></span>
             <span></span>

@@ -1,10 +1,10 @@
 extends ../../layouts/default.pug
-include ../../mixins/box-head.pug
 
 block main
-  .container.my-3
-    .row
-      .col-12
-        +box-head("Thông tin tài khoản")
-
-    div #{user}
+  .container.my-5
+    .panel.auth-card.text-center
+      i.fas.fa-circle-user.fa-4x.text-primary.mb-3
+      h1.h4.fw-bold #{user.fullName}
+      p.text-muted #{user.email}
+      a.btn.btn-primary.me-2(href="/user/password/reset") Đổi mật khẩu
+      a.btn.btn-outline-secondary(href="/user/logout") Đăng xuất

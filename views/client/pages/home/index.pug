@@ -4,17 +4,40 @@ include ../../mixins/box-head.pug
 include ../../mixins/product-layout.pug
 
 block main
-  .seciton-products-featured.my-5 
-    .container 
-      .row 
-        .col-12 
-          +box-head("Sản phẩm nổi bật")
+  .container.mt-4
+    section.hero
+      .row.align-items-center.g-4
+        .col-lg-7
+          span.hero-kicker Cửa hàng demo
+          h1 Đồ công nghệ và đời sống, chọn trong một nơi
+          p Duyệt theo danh mục, tìm kiếm sản phẩm và thêm vào giỏ hàng.
+          a.btn.btn-light.btn-lg.me-2(href="/product") Xem sản phẩm
+          a.btn.btn-outline-light.btn-lg(href="/product?sort=discount") Đang giảm giá
+        .col-lg-5.d-none.d-lg-block
+          .hero-cards
+            each item in productsFeatured.slice(0, 3)
+              a.hero-card(href=`/product/detail/${item.slug || item.id}`)
+                img(src=item.thumbnail, alt=item.title)
+
+  - const roots = (layoutProductsCategory || []).filter(c => c.status != "inactive")
+  if roots.length
+    section.container.mt-5
+      +box-head("Danh mục")
+      .row.g-3
+        each category in roots
+          .col-6.col-md-3
+            a.category-tile(href=`/product/${category.slug}`)
+              if category.thumbnail
+                img(src=category.thumbnail, alt="", loading="lazy")
+              else
+                i.fas.fa-tags
+              span #{category.title}
+
+  if productsFeatured.length
+    section.container.mt-5
+      +box-head("Sản phẩm nổi bật", "/product")
       +product-grid(productsFeatured)
-    
-  
-  .seciton-products-featured.my-5 
-    .container 
-      .row 
-        .col-12 
-          +box-head("Sản phẩm mới nhất")
-      +product-grid(productsNew)
+
+  section.container.mt-5
+    +box-head("Sản phẩm mới nhất", "/product")
+    +product-grid(productsNew)

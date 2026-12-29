@@ -1,17 +1,16 @@
-mixin alert-success(time)
-    - if(messages.success)
-        .messages.info  
-        div(
-            class="alert alert-success"
-            show-alert
-            data-time=time
-        ) #{messages.success} <span close-alert>X</span>
-
-mixin alert-error(time)
-    - if (messages.error)
-        .message.info 
-            div(
-            class="alert alert-danger"
-            show-alert
-            data-time=time
-        ) #{messages.error} <span close-alert>X</span>
+mixin flash
+  .toast-container.position-fixed.end-0.p-3.flash-area
+    if messages.success
+      .toast.align-items-center.text-bg-success.border-0(role="status", data-flash)
+        .d-flex
+          .toast-body
+            i.fas.fa-circle-check.me-2
+            | #{messages.success}
+          button.btn-close.btn-close-white.me-2.m-auto(type="button", data-bs-dismiss="toast", aria-label="Đóng")
+    if messages.error
+      .toast.align-items-center.text-bg-danger.border-0(role="alert", data-flash)
+        .d-flex
+          .toast-body
+            i.fas.fa-circle-exclamation.me-2
+            | #{messages.error}
+          button.btn-close.btn-close-white.me-2.m-auto(type="button", data-bs-dismiss="toast", aria-label="Đóng")

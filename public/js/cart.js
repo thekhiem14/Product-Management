@@ -1,14 +1,7 @@
-// Change quantity of products
-const inputsQuantity = document.querySelectorAll('input[name="quantity"]')
-if(inputsQuantity.length > 0){
-  inputsQuantity.forEach( input => {
-    input.addEventListener("change", () => {
-      const quantity = input.value
-      const productId = input.getAttribute('item-id')
-      
-      window.location.href = `cart/update/${productId}/${quantity}`
-    })
+// Đổi số lượng sản phẩm trong giỏ
+document.querySelectorAll('input[name="quantity"]').forEach((input) => {
+  input.addEventListener("change", () => {
+    const quantity = Math.max(1, parseInt(input.value, 10) || 1)
+    window.location.href = `/cart/update/${input.getAttribute("item-id")}/${quantity}`
   })
-
-}
-// End change quantity of products
+})

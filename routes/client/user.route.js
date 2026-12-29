@@ -3,6 +3,7 @@ const router = express.Router();
 
 const controller = require("../../controllers/client/user.controller")
 const validate = require("../../validates/client/user.validate")
+const authMiddleware = require("../../middlewares/client/auth.midleware")
 
 router.get("/register", controller.register)
 
@@ -22,10 +23,10 @@ router.get("/password/otp", controller.otpPassword)
 
 router.post("/password/otp", controller.otpPasswordPost)
 
-router.get("/password/reset", controller.resetPassword);
+router.get("/password/reset", authMiddleware.requireAuth, controller.resetPassword);
 
-router.post("/password/reset", validate.resetPasswordPost, controller.resetPasswordPost)
+router.post("/password/reset", authMiddleware.requireAuth, validate.resetPasswordPost, controller.resetPasswordPost)
 
-router.get("/info", controller.info)
+router.get("/info", authMiddleware.requireAuth, controller.info)
 
 module.exports = router;

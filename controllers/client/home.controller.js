@@ -9,7 +9,7 @@ module.exports.index = async (req, res) => {
         featured: "1",
         deleted: false,
         status: "active"
-    }).limit(6)
+    }).sort({ position: "desc" }).limit(8)
     const newProductsFeatured = productsHelper.priceNewProducts(productsFeatured)
     
     // Hết lấy ra sản phẩm nổi bật
@@ -19,7 +19,7 @@ module.exports.index = async (req, res) => {
     const productsNew = await Product.find({
         deleted: false,
         status: "active"
-    }).sort({ position: "desc" }).limit(6)
+    }).sort({ position: "desc" }).limit(8)
     
     const newProductsNew = productsHelper.priceNewProducts(productsNew)
     // Hết lấy ra sản phẩm mới nhât

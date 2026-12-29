@@ -2,6 +2,16 @@ const Product = require("../../models/product.model")
 const ProductCategory = require("../../models/product-category.model");
 const productsHelper = require("../../helper/product");
 const productsCategoryHelper = require("../../helper/products-category");
+
+// Sắp xếp theo giá sau giảm hoặc theo mức giảm
+const sortProducts = (products, sort) => {
+    const compare = {
+        "price-asc": (a, b) => a.priceNew - b.priceNew,
+        "price-desc": (a, b) => b.priceNew - a.priceNew,
+        "discount": (a, b) => b.discountPercentage - a.discountPercentage
+    }[sort]
+    return compare ? [...products].sort(compare) : products
+}
 // [GET] /product
 module.exports.index = async (req, res) => {
     const products = await Product.find({
@@ -13,7 +23,8 @@ module.exports.index = async (req, res) => {
 
     res.render("client/pages/product/index", {
         pageTitle: "Danh sách sản phẩm",
-        products: newProducts,
+        products: sortProducts(newProducts, req.query.sort),
+        sort: req.query.sort || "",
     });
     // gọi file pug
 }
@@ -21,10 +32,12 @@ module.exports.index = async (req, res) => {
 // [GET] /product/detail/:slugProduct
 module.exports.detail = async (req, res) => {
     try {
+        const key = req.params.slugProduct
         const find = {
             deleted: false,
-            slug: req.params.slugProduct,
-            status: "active"
+            status: "active",
+            // sản phẩm cũ chưa có slug thì tìm theo id
+            ...(/^[a-f0-9]{24}$/i.test(key) ? { _id: key } : { slug: key })
         }
         const product = await Product.findOne(find);
 
@@ -39,9 +52,20 @@ module.exports.detail = async (req, res) => {
 
         product.priceNew = productsHelper.priceNewProduct(product);
 
+        let related = []
+        if (product.product_category_id) {
+            related = await Product.find({
+                product_category_id: product.product_category_id,
+                deleted: false,
+                status: "active"
+            }).sort({ position: "desc" }).limit(5)
+            related = productsHelper.priceNewProducts(related.filter(item => item.id !== product.id).slice(0, 4))
+        }
+
         res.render("client/pages/product/detail", {
             pageTitle: product.title,
-            product: product
+            product: product,
+            related: related
 
         });
     } catch (error) {
@@ -66,6 +90,7 @@ module.exports.category = async (req, res) => {
 
         const products = await Product.find({
             product_category_id: {$in: [category.id, ...listSubCategoryId]},
+            status: "active",
             deleted: false
         }).sort({position: "desc"})
 
@@ -73,7 +98,9 @@ module.exports.category = async (req, res) => {
 
         res.render("client/pages/product/index", {
             pageTitle: category.title,
-            products: newProducts,
+            products: sortProducts(newProducts, req.query.sort),
+            sort: req.query.sort || "",
+            activeSlug: category.slug,
         });
     } catch (error) {
         console.error('Lỗi khi tìm kiếm danh mục');

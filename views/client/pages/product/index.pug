@@ -1,12 +1,33 @@
-extends ../../layouts/default.pug 
-//- kế thừa
+extends ../../layouts/default.pug
 include ../../mixins/box-head.pug
 include ../../mixins/product-layout.pug
-//- nhúng vào
-block main
 
-  .container.my-3 
-    .row 
-      .col-12 
-        +box-head("Danh sách sản phẩm")
-    +product-grid(products)
+block main
+  .container.mt-4
+    nav(aria-label="breadcrumb")
+      ol.breadcrumb
+        li.breadcrumb-item
+          a(href="/") Trang chủ
+        li.breadcrumb-item.active #{pageTitle}
+
+    .chips.mb-3
+      a.chip(href="/product", class=activeSlug ? "" : "active") Tất cả
+      each category in (layoutProductsCategory || []).filter(c => c.status != "inactive")
+        a.chip(href=`/product/${category.slug}`, class=activeSlug == category.slug ? "active" : "") #{category.title}
+
+    .d-flex.flex-wrap.justify-content-between.align-items-center.gap-2.mb-3
+      div
+        h1.section-title.mb-0 #{pageTitle}
+        small.text-muted #{products.length} sản phẩm
+      form(method="GET")
+        select.form-select(name="sort", aria-label="Sắp xếp", data-autosubmit)
+          each option in [["", "Mới nhất"], ["price-asc", "Giá tăng dần"], ["price-desc", "Giá giảm dần"], ["discount", "Giảm nhiều nhất"]]
+            option(value=option[0], selected=sort == option[0]) #{option[1]}
+
+    if products.length
+      +product-grid(products)
+    else
+      .empty-state
+        i.fas.fa-box-open
+        p Danh mục này chưa có sản phẩm.
+        a.btn.btn-primary(href="/product") Xem tất cả sản phẩm

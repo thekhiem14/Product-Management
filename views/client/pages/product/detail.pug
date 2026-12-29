@@ -1,54 +1,57 @@
 extends ../../layouts/default.pug
 include ../../mixins/box-head.pug
+include ../../mixins/product-layout.pug
 
 block main
-  .product-detail
-    .container.my-5
-      .row
-        .col-6
-          .inner-thumb
+  .container.mt-4
+    nav(aria-label="breadcrumb")
+      ol.breadcrumb
+        li.breadcrumb-item
+          a(href="/") Trang chủ
+        if product.category
+          li.breadcrumb-item
+            a(href=`/product/${product.category.slug}`) #{product.category.title}
+        li.breadcrumb-item.active #{product.title}
+
+    .panel
+      .row.g-4
+        .col-md-6
+          .detail-thumb
             img(src=product.thumbnail, alt=product.title)
-        .col-6
-          h1(class="inner-title") #{product.title}
+        .col-md-6
+          h1.detail-title #{product.title}
+          if product.featured == "1"
+            span.badge.bg-warning.text-dark.mb-3 Nổi bật
 
-          if (product.category)
-            div(class="inner-category")
-              span Danh mục: 
-              a(href=`/product/${product.category.slug}`) #{product.category.title}
+          .detail-price
+            span.price-new #{money(product.priceNew)}
+            if Number(product.price) > Number(product.priceNew)
+              span.price-old #{money(product.price)}
+              span.badge.bg-danger.ms-2 -#{product.discountPercentage}%
 
-          if (product.priceNew)
-            div(class="inner-price-new") #{product.priceNew}$
+          if product.stock > 0
+            p.text-success
+              i.fas.fa-circle-check.me-1
+              | Còn #{product.stock} sản phẩm
 
-          if (product.price)
-            div(class="inner-price-old") #{product.price}$
+            form(action=`/cart/add/${product.id}`, method="POST")
+              .d-flex.flex-wrap.gap-3
+                .input-group.qty
+                  button.btn.btn-outline-secondary(type="button", data-step="-1", aria-label="Giảm") −
+                  input.form-control.text-center(type="number", name="quantity", value="1", min="1", max=product.stock, aria-label="Số lượng")
+                  button.btn.btn-outline-secondary(type="button", data-step="1", aria-label="Tăng") +
+                button.btn.btn-primary.px-4(type="submit")
+                  i.fas.fa-cart-plus.me-2
+                  | Thêm vào giỏ hàng
+          else
+            p.text-danger Sản phẩm tạm hết hàng
 
-          if (product.discountPercentage)
-            div(class="inner-percent") Giảm tới <span>#{product.discountPercentage}$</span>
+    if product.description
+      .panel.mt-4
+        h2.section-title Mô tả sản phẩm
+        .description !{product.description}
 
-          if (product.stock)
-            div(class="inner-stock") Còn lại <span>#{product.stock}</span> sản phẩm
-
-          form(
-            action=`/cart/add/${product.id}`
-            method="POST"
-          )
-            input(
-              class="form-control mb-2"
-              type="number"
-              name="quantity"
-              value="1"
-              min="1"
-              max=product.stock
-            )
-            button(
-              type="submit"
-              class="btn btn-success btn-block"
-            ) Thêm vào giỏ hàng
-
-    hr
-    .container.my-5
-      .row
-        .col-12
-          +box-head("Mô tả sản phẩm")
-          .inner-desc !{product.description}    
-    
+    if related && related.length
+      section.mt-5
+        +box-head("Sản phẩm cùng danh mục")
+        +product-grid(related)

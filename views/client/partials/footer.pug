@@ -1,14 +1,29 @@
-footer.footer
-  .social-icons
-    a(href="https://www.facebook.com/khiem.nguyenthe.7140/") 
-      i.fab.fa-facebook
-    a(href="https://www.instagram.com/lixtas_1408/") 
-      i.fab.fa-instagram
-    a(href="https://github.com/thekhiem14") 
-      i.fab.fa-github
-    a(href="https://www.linkedin.com/in/khiem-nguyen-the-b3a917269/") 
-      i.fab.fa-linkedin-in
-    a(href="mailto:nguyenthekhiem148@gmail.com") 
-      i.fa-solid.fa-envelope
-  .copyright
-    | Copyright ©2025, Designed by #{general.copyright} 
+footer.site-footer.mt-5
+  .container
+    .row.gy-4
+      .col-md-5
+        h5 #{(general && general.websiteName) || "Cửa hàng"}
+        p.mb-0 Dự án website bán hàng cá nhân (Node.js, Express, Pug, MongoDB). Sản phẩm và giá là dữ liệu minh họa, không bán thật.
+      .col-6.col-md-3
+        h6 Mua sắm
+        ul.list-unstyled.mb-0
+          li
+            a(href="/product") Tất cả sản phẩm
+          li
+            a(href="/cart") Giỏ hàng
+          li
+            a(href="/user/login") Đăng nhập
+      .col-6.col-md-4
+        h6 Liên hệ tác giả
+        .social-icons
+          a(href="https://github.com/thekhiem14", aria-label="GitHub")
+            i.fab.fa-github
+          a(href="https://www.linkedin.com/in/nguyen-the-khiem/", aria-label="LinkedIn")
+            i.fab.fa-linkedin-in
+          a(href="https://www.facebook.com/khiem.nguyenthe.7140/", aria-label="Facebook")
+            i.fab.fa-facebook
+          a(href="https://www.instagram.com/lixtas_1408/", aria-label="Instagram")
+            i.fab.fa-instagram
+          a(href="mailto:nguyenthekhiem148@gmail.com", aria-label="Email")
+            i.fas.fa-envelope
+    .copyright © #{moment().year()} #{(general && general.copyright) || "Nguyễn Thế Khiêm"}

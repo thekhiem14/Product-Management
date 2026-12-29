@@ -9,7 +9,7 @@ const generateHelper = require("../../helper/generate")
 // [GET] /user/register
 module.exports.register = async (req, res) => {
   res.render("client/pages/user/register", {
-    pageTitle: "Kết quả tìm kiếm",
+    pageTitle: "Đăng ký tài khoản",
   });
 }
 
@@ -77,7 +77,10 @@ module.exports.loginPost = async (req, res) => {
     user_id: user.id
   })
 
-  res.cookie("tokenUser", user.tokenUser)
+  // cấp token mới mỗi lần đăng nhập (tài khoản cũ có thể đang trùng token)
+  const tokenUser = generateHelper.generateRandomString(30)
+  await User.updateOne({ _id: user.id }, { tokenUser: tokenUser })
+  res.cookie("tokenUser", tokenUser)
 
   res.redirect("/")
 }

@@ -1,4 +1,9 @@
-h1 404 Not Found 
-button(
-  onclick="history.back()"
-) Trở lại
+extends ../../layouts/default.pug
+
+block main
+  .container
+    .empty-state
+      i.fas.fa-compass
+      h1.h3 Không tìm thấy trang
+      p Đường dẫn không tồn tại hoặc đã được đổi.
+      a.btn.btn-primary(href="/") Về trang chủ

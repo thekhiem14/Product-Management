@@ -1,51 +1,58 @@
 include ../mixins/sub-menu.pug
 
-header.header
-  .container     
-    .row.align-items-center 
-      .col-3 
-        .inner-logo 
-          a(href="/")
-            img(src=general.logo, alt = general.websiteName)
+header.site-header.sticky-top
+  nav.navbar.navbar-expand-lg
+    .container
+      a.navbar-brand(href="/")
+        if general && general.logo
+          img(src=general.logo, alt=general.websiteName)
+        else
+          span.brand-mark
+            i.fas.fa-bag-shopping
+          span #{(general && general.websiteName) || "Cửa hàng"}
 
-      .col-5 
-        form(
-          action="/search"
-          method="GET"
-        )
-          div(class="form-group d-flex mb-0")
-            input(
-              type="text"
-              placeholder="Nhập từ khóa..."
-              class="form-control"
-              name="keyword"
-              value=keyword
-            )
-            button(
-              type="submit"
-              class="btn btn-primary"
-            ) Tìm
+      a.btn.btn-light.position-relative.ms-auto.d-lg-none.me-2(href="/cart", aria-label="Giỏ hàng")
+        i.fas.fa-cart-shopping
+        span.cart-count #{miniCart ? miniCart.products.length : 0}
+      button.navbar-toggler(type="button", data-bs-toggle="collapse", data-bs-target="#mainNav", aria-label="Mở menu")
+        span.navbar-toggler-icon
 
-      .col-4
-        .inner-menu 
-          ul 
-            li
-              a(href="/") Trang chủ
-            li(class="sub-menu")
-              -const pathProduct = "/product";
-              a(href=pathProduct) Sản phẩm
-              +sub-menu(layoutProductsCategory, pathProduct)
-            li
-              a(href='/cart') Giỏ hàng (#{miniCart ? miniCart.products.length : 0})
-            if(user)
+      #mainNav.collapse.navbar-collapse
+        form.search-form.my-3.my-lg-0.mx-lg-4(action="/search", method="GET", role="search")
+          .input-group
+            input.form-control(type="search", placeholder="Tìm điện thoại, laptop, tai nghe...", name="keyword", value=keyword, aria-label="Từ khóa")
+            button.btn.btn-primary(type="submit", aria-label="Tìm")
+              i.fas.fa-magnifying-glass
+
+        ul.navbar-nav.ms-auto.align-items-lg-center.gap-lg-1
+          li.nav-item
+            a.nav-link(href="/") Trang chủ
+          li.nav-item.dropdown
+            a.nav-link.dropdown-toggle(href="#", role="button", data-bs-toggle="dropdown", aria-expanded="false") Danh mục
+            ul.dropdown-menu.category-menu
               li
-                a(href='/chat') Chat
+                a.dropdown-item.fw-semibold(href="/product") Tất cả sản phẩm
               li
-                a(href='/user/logout') Đăng xuất
-              li
-                a(href='/user/info') #{user.fullName}
-            else
-              li
-                a(href='/user/register') Đăng ký
-              li
-                a(href='/user/login') Đăng nhập
+                hr.dropdown-divider
+              +category-items(layoutProductsCategory, 0)
+          li.nav-item.d-none.d-lg-block
+            a.nav-link.position-relative.px-3(href="/cart", aria-label="Giỏ hàng")
+              i.fas.fa-cart-shopping
+              span.cart-count #{miniCart ? miniCart.products.length : 0}
+          if user
+            li.nav-item.dropdown
+              a.nav-link.dropdown-toggle(href="#", role="button", data-bs-toggle="dropdown", aria-expanded="false")
+                i.fas.fa-circle-user.me-1
+                | #{user.fullName}
+              ul.dropdown-menu.dropdown-menu-end
+                li
+                  a.dropdown-item(href="/user/info") Tài khoản
+                li
+                  a.dropdown-item(href="/chat") Chat
+                li
+                  a.dropdown-item(href="/user/logout") Đăng xuất
+          else
+            li.nav-item
+              a.nav-link(href="/user/login") Đăng nhập
+            li.nav-item
+              a.btn.btn-primary.btn-sm.ms-lg-2(href="/user/register") Đăng ký

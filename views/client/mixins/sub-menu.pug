@@ -1,7 +1,8 @@
-mixin sub-menu(items, path)
-  ul
-    each item in items
+mixin category-items(items, level)
+  each item in items
+    if item.status != "inactive"
       li
-        a(href=`${path}/${item.slug}`) #{item.title}
-        if item.children && item.children.length > 0
-          +sub-menu(item.children, path)
+        a.dropdown-item(href=`/product/${item.slug}`, class=level > 0 ? "sub" : "")
+          | #{item.title}
+      if item.children && item.children.length > 0
+        +category-items(item.children, level + 1)

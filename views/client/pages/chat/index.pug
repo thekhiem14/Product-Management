@@ -1,64 +1,48 @@
-
 extends ../../layouts/default.pug
-include ../../mixins/box-head.pug
+
+block styles
+  link(rel="stylesheet", href="https://unpkg.com/file-upload-with-preview/dist/style.css")
+  link(rel="stylesheet", href="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.6/viewer.css")
 
 block main
-  .container.my-3
-    .row
-      .col-12
-        +box-head("Chat")
-
-
-    .row
-      .col-12
-        .chat(my-id=user.id)
-          //- .inner-head
-          //-   .inner-avatar EY
-          //-   .inner-name Em Yêu
+  .container.mt-4
+    .row.justify-content-center
+      .col-lg-8
+        h1.section-title Chat
+        .chat.panel(my-id=user.id)
           .inner-body
-            each chat in chats 
+            each chat in chats
               div(class=(chat.user_id == user.id ? "inner-outgoing" : "inner-incoming"))
-                if(chat.user_id != user.id)
-                  .inner-name #{chat.infoUser.fullName}
-                if(chat.content)
-                  .inner-content 
-                    | #{chat.content}
-                if(chat.images)
-                  .inner-images 
+                if chat.user_id != user.id
+                  .inner-name #{chat.infoUser ? chat.infoUser.fullName : "Người dùng"}
+                if chat.content
+                  .inner-content #{chat.content}
+                if chat.images
+                  .inner-images
                     each image in chat.images
                       img(src=image)
             div(class="inner-list-typing")
 
           .inner-preview-images
-            div(
-              class="custom-file-container"
-              data-upload-id="upload-images"
-            )
+            div(class="custom-file-container", data-upload-id="upload-images")
 
           .inner-foot
-            form(
-              class="inner-form"
-              action=""
-            )
-              input(
-                type="text"
-                placeholder="Nhập nội dung..."
-                name="content"
-              )
-              div(
-                type="text"
-                placeholder="Nhập nội dung..."
-                name="content"
-              )
-              label(
-                class="bnt btn-light mx-2 mb-0"
-                for="file-upload-with-preview-upload-images"
-              )
+            form.inner-form(action="")
+              input.form-control(type="text", placeholder="Nhập nội dung...", name="content", autocomplete="off")
+              label.btn.btn-light.mb-0(for="file-upload-with-preview-upload-images", aria-label="Gửi ảnh")
                 i.fa-regular.fa-image
-              span(class="button-icon btn btn-light mx-2")
+              span.button-icon.btn.btn-light(role="button", aria-label="Chèn biểu tượng")
                 i.fa-regular.fa-face-smile
-              button
+              button.btn.btn-primary(type="submit", aria-label="Gửi")
                 i.fa-solid.fa-paper-plane
 
-  div(class="tooltip" role="tooltip")
+  div.tooltip(role="tooltip")
     emoji-picker(class="light")
+
+block scripts
+  script(src="/socket.io/socket.io.js")
+  script(src="/js/socket.js")
+  script(type="module", src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js")
+  script(src="https://unpkg.com/file-upload-with-preview/dist/file-upload-with-preview.iife.js")
+  script(src="https://cdnjs.cloudflare.com/ajax/libs/viewerjs/1.11.6/viewer.js")
+  script(type="module", src="/js/chat.js")

@@ -1,38 +1,27 @@
-// Show Alert
-const showAlert = document.querySelector("[show-alert]")
-if(showAlert){
-  const time=parseInt(showAlert.getAttribute("data-time"))
-  const closeAlert = showAlert.querySelector("[close-alert]")
+// Thông báo nổi
+document.querySelectorAll("[data-flash]").forEach((el) => {
+  new bootstrap.Toast(el, { delay: 4000 }).show()
+})
 
-  setTimeout(() => {
-    showAlert.classList.add("alert-hidden")
-  }, time)  
-  // Sau 5 giay tu dong thong bao
+// Nút lên đầu trang
+const backToTop = document.getElementById("back-to-top")
+window.addEventListener("scroll", () => backToTop.classList.toggle("show", window.scrollY > 300))
+backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }))
 
-  closeAlert.addEventListener("click", () => {
-    showAlert.classList.add("alert-hidden")
-  })
-  // Chu dong dong thong bao
-}
-// End Show Alert
-
-// Bach to top
-document.addEventListener("DOMContentLoaded", function () {
-  var backToTopBtn = document.getElementById("back-to-top");
-
-  window.addEventListener("scroll", function () {
-    if (window.scrollY > 300) {
-      backToTopBtn.classList.add("show");
-    } else {
-      backToTopBtn.classList.remove("show");
+// Nút tăng/giảm số lượng
+document.querySelectorAll("[data-step]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const input = button.parentElement.querySelector("input")
+    const max = Number(input.max) || Infinity
+    const value = Math.min(max, Math.max(1, (parseInt(input.value, 10) || 1) + Number(button.dataset.step)))
+    if (value !== Number(input.value)) {
+      input.value = value
+      input.dispatchEvent(new Event("change"))
     }
-  });
+  })
+})
 
-  backToTopBtn.addEventListener("click", function () {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-  });
-});
-// End Bach to top
+// Đổi cách sắp xếp thì tải lại danh sách
+document.querySelectorAll("[data-autosubmit]").forEach((select) => {
+  select.addEventListener("change", () => select.form.submit())
+})

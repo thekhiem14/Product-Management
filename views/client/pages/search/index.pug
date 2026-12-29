@@ -1,17 +1,17 @@
-extend ../../layouts/default.pug
+extends ../../layouts/default.pug
 include ../../mixins/box-head.pug
 include ../../mixins/product-layout.pug
 
-block main 
-  .container.my-3
-    .row 
-      .col-12 
-        +box-head("Kết quả tìm kiếm") 
+block main
+  .container.mt-4
+    h1.section-title.mb-1 Kết quả tìm kiếm
+    if keyword
+      p.text-muted #{products.length} sản phẩm cho “#{keyword}”
 
-    if(products)
-      .container.my-3
-        .row 
-          .col-12 
-            p Không tìm thấy sản phẩm nào
+    if products.length === 0
+      .empty-state
+        i.fas.fa-magnifying-glass
+        p Không tìm thấy sản phẩm nào
+        a.btn.btn-primary(href="/product") Xem tất cả sản phẩm
     else
       +product-grid(products)

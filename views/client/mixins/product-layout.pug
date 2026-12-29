@@ -1,18 +1,28 @@
-mixin product-grid(products)
-  .row
+mixin product-grid(products, wide)
+  .row.g-3.g-md-4
     each item in products
-      .col-lg-4.col-md-6.col-sm-12.mb-4
-        .product-item
-          .inner-image
-            a(href=`/product/detail/${item.slug}`)
-              img(src=item.thumbnail, alt=item.title)
-            if(item.featured == "1")
-              .inner-featured Nổi bật
-          .inner-content
-            h3.inner-title
-              a(href=`/product/detail/${item.slug}`) #{item.title}
-            .d-flex.align-items-center.flex-wrap.mt-2
-              .inner-price-new #{item.priceNew}$
-              if item.price && item.price > item.priceNew
-                .inner-price-old #{item.price}$
-                .inner-discount -#{item.discountPercentage}%
+      .col-6.col-md-4(class=wide ? "col-xl-3" : "col-lg-3")
+        - const url = `/product/detail/${item.slug || item.id}`
+        .card.product-card.h-100
+          a.product-thumb(href=url)
+            img(src=item.thumbnail, alt=item.title, loading="lazy")
+          .product-badges
+            if Number(item.discountPercentage) > 0
+              span.badge.bg-danger -#{item.discountPercentage}%
+            if item.featured == "1"
+              span.badge.bg-warning.text-dark Nổi bật
+          .card-body.d-flex.flex-column
+            h3.product-title
+              a(href=url) #{item.title}
+            .mt-auto
+              span.price-new #{money(item.priceNew)}
+              if Number(item.price) > Number(item.priceNew)
+                span.price-old #{money(item.price)}
+            if item.stock === 0
+              button.btn.btn-outline-secondary.btn-sm.mt-3.w-100(type="button", disabled) Hết hàng
+            else
+              form.mt-3(action=`/cart/add/${item.id}`, method="POST")
+                input(type="hidden", name="quantity", value="1")
+                button.btn.btn-outline-primary.btn-sm.w-100(type="submit")
+                  i.fas.fa-cart-plus.me-1
+                  | Thêm vào giỏ

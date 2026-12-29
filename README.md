@@ -52,6 +52,13 @@ A product management web application built using the **MVC** architecture.
 
 The application is deployed on Vercel and can be accessed at: https://product-clc.vercel.app/
 
-### Admin account: 
-- Username: admin@email.com
-- Password: admin
+## Dữ liệu demo
+
+Lần khởi động đầu tiên, web tự thêm 8 danh mục, 46 sản phẩm minh họa và chuyển sản phẩm, danh mục cũ sang "Dừng hoạt động" (không xóa, bật lại được trong trang admin). Muốn tắt: đặt `SEED_DEMO=off`.
+
+Chạy bằng tay:
+
+```bash
+npm run seed                      # chỉ thêm
+npm run seed -- --an-du-lieu-cu   # thêm và ẩn dữ liệu cũ
+```
