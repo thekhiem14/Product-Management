@@ -7,8 +7,9 @@ const mongoose = require("mongoose")
 const seedDemo = require("./demo")
 
 async function main() {
-  if (!process.env.MONGO_URL) throw new Error("Chưa có MONGO_URL trong file .env")
-  await mongoose.connect(process.env.MONGO_URL)
+  const url = process.env.MONGODB_URI || process.env.MONGO_URL
+  if (!url) throw new Error("Chưa có MONGO_URL trong file .env")
+  await mongoose.connect(url)
   const result = await seedDemo({ hideOld: process.argv.includes("--an-du-lieu-cu"), force: true })
   console.log(`Đã thêm ${result.added} sản phẩm; ẩn ${result.hidden.products} sản phẩm và ${result.hidden.categories} danh mục cũ.`)
 }
