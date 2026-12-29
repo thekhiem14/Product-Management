@@ -49,7 +49,7 @@ app.use('/tinymce', express.static(path.join(__dirname, 'node_modules', 'tinymce
 
 app.locals.prefixAdmin = systemConfig.prefixAdmin
 app.locals.moment = moment
-app.locals.money = (value) => "$" + Number(value || 0).toLocaleString("en-US")
+app.locals.money = (value) => Number(value || 0).toLocaleString("vi-VN") + "₫"
 // Khai báo biến prefixAdmin
 
 

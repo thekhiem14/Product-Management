@@ -19,19 +19,21 @@ block main
               a.hero-card(href=`/product/detail/${item.slug || item.id}`)
                 img(src=item.thumbnail, alt=item.title)
 
-  - const roots = (layoutProductsCategory || []).filter(c => c.status != "inactive")
-  if roots.length
+  if categories.length
     section.container.mt-5
-      +box-head("Danh mục")
-      .row.g-3
-        each category in roots
-          .col-6.col-md-3
-            a.category-tile(href=`/product/${category.slug}`)
-              if category.thumbnail
-                img(src=category.thumbnail, alt="", loading="lazy")
-              else
-                i.fas.fa-tags
-              span #{category.title}
+      +box-head("Mua theo danh mục", "/product")
+      .bento(class=categories.length === 8 ? "bento-8" : "")
+        each category in categories
+          a.bento-tile(href=`/product/${category.slug}`)
+            if category.thumbnail
+              img(src=category.thumbnail, alt="", loading="lazy")
+            span.bento-icon
+              i.fas(class=category.icon)
+            span.bento-text
+              strong #{category.title}
+              small #{category.count} sản phẩm
+            span.bento-arrow
+              i.fas.fa-arrow-right
 
   if productsFeatured.length
     section.container.mt-5

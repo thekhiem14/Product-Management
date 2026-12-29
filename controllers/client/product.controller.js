@@ -2,6 +2,7 @@ const Product = require("../../models/product.model")
 const ProductCategory = require("../../models/product-category.model");
 const productsHelper = require("../../helper/product");
 const productsCategoryHelper = require("../../helper/products-category");
+const categoryView = require("../../helper/category-view");
 
 // Sắp xếp theo giá sau giảm hoặc theo mức giảm
 const sortProducts = (products, sort) => {
@@ -25,6 +26,8 @@ module.exports.index = async (req, res) => {
         pageTitle: "Danh sách sản phẩm",
         products: sortProducts(newProducts, req.query.sort),
         sort: req.query.sort || "",
+        categories: categoryView(res.locals.layoutProductsCategory, products),
+        total: products.length,
     });
     // gọi file pug
 }
@@ -95,9 +98,12 @@ module.exports.category = async (req, res) => {
         }).sort({position: "desc"})
 
         const newProducts = productsHelper.priceNewProducts(products)
+        const all = await Product.find({ status: "active", deleted: false }).select("product_category_id")
 
         res.render("client/pages/product/index", {
             pageTitle: category.title,
+            categories: categoryView(res.locals.layoutProductsCategory, all),
+            total: all.length,
             products: sortProducts(newProducts, req.query.sort),
             sort: req.query.sort || "",
             activeSlug: category.slug,

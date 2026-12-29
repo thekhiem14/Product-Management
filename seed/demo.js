@@ -2,8 +2,10 @@
 const crypto = require("crypto")
 const mongoose = require("mongoose")
 const catalog = require("./data")
+const photos = require("./photos")
 
 const FLAG = "demo-v1"
+const FLAG_PHOTOS = "demo-v2-photos-vnd"
 
 const slugify = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
   .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
@@ -12,11 +14,7 @@ const fixedId = (text) => new mongoose.Types.ObjectId(crypto.createHash("md5").u
 const insertIfMissing = (doc) => ({ updateOne: { filter: { _id: doc._id }, update: { $setOnInsert: doc }, upsert: true } })
 
 // Chỉ chạy một lần cho mỗi database (trừ khi force). hideOld: chuyển dữ liệu cũ sang "Dừng hoạt động", không xóa.
-module.exports = async function seedDemo({ hideOld = false, force = false } = {}) {
-  await mongoose.connection.asPromise()
-  const db = mongoose.connection.db
-  const flags = db.collection("seed-flags")
-  if (!force && (await flags.findOne({ _id: FLAG }))) return { skipped: true }
+async function addCatalog(db, flags, hideOld) {
 
   const products = db.collection("product")
   const categories = db.collection("product-category")
@@ -43,7 +41,7 @@ module.exports = async function seedDemo({ hideOld = false, force = false } = {}
         title: group.title,
         parent_id: "",
         description: `Danh mục ${group.title} (dữ liệu minh họa)`,
-        thumbnail: image(group.products[0][0]),
+        thumbnail: photos.category(group.title) || image(group.products[0][0]),
         status: "active",
         position: index + 1,
         slug: usedCategorySlugs.has(slug) ? `${slug}-demo` : slug,
@@ -67,7 +65,7 @@ module.exports = async function seedDemo({ hideOld = false, force = false } = {}
         price: price,
         discountPercentage: discountPercentage,
         stock: stock,
-        thumbnail: image(title),
+        thumbnail: photos.product(title) || image(title),
         status: "active",
         featured: featured ? "1" : "0",
         // Xếp xen kẽ giữa các danh mục để mục "mới nhất" không toàn một loại
@@ -94,6 +92,43 @@ module.exports = async function seedDemo({ hideOld = false, force = false } = {}
 
   await flags.updateOne({ _id: FLAG }, { $set: { at: now } }, { upsert: true })
   return { added: result.upsertedCount, hidden }
+}
+
+// Database đã nạp bản cũ (hình vẽ, giá USD): đổi sang ảnh thật và giá VND.
+// Chỉ đụng vào dữ liệu demo còn nguyên bản; sản phẩm đã được sửa trong trang quản trị thì giữ nguyên.
+async function upgradeCatalog(db) {
+  const set = (filter, values) => ({ updateOne: { filter, update: { $set: values } } })
+  const drawing = /^\/images\/seed\//
+  const productOps = []
+  const categoryOps = []
+  catalog.forEach((group) => {
+    categoryOps.push(set({ _id: fixedId(group.title), thumbnail: drawing }, { thumbnail: photos.category(group.title) }))
+    group.products.forEach(([title, price]) => {
+      const _id = fixedId(title)
+      productOps.push(set({ _id, thumbnail: drawing }, { thumbnail: photos.product(title) }))
+      // Giá cũ tính bằng USD nên luôn dưới 10.000
+      productOps.push(set({ _id, price: { $lt: 10000 } }, { price }))
+    })
+  })
+  await db.collection("product-category").bulkWrite(categoryOps)
+  await db.collection("product").bulkWrite(productOps)
+}
+
+// Mỗi bước chỉ chạy một lần cho mỗi database (force: chạy lại bước nạp, vẫn không tạo trùng).
+module.exports = async function seedDemo({ hideOld = false, force = false } = {}) {
+  await mongoose.connection.asPromise()
+  const db = mongoose.connection.db
+  const flags = db.collection("seed-flags")
+
+  let result = { skipped: true }
+  if (force || !(await flags.findOne({ _id: FLAG }))) result = await addCatalog(db, flags, hideOld)
+
+  if (!(await flags.findOne({ _id: FLAG_PHOTOS }))) {
+    await upgradeCatalog(db)
+    await flags.updateOne({ _id: FLAG_PHOTOS }, { $set: { at: new Date() } }, { upsert: true })
+    result.upgraded = true
+  }
+  return result
 }
 
 module.exports.image = image

@@ -10,15 +10,34 @@ block main
           a(href="/") Trang chủ
         li.breadcrumb-item.active #{pageTitle}
 
-    .chips.mb-3
-      a.chip(href="/product", class=activeSlug ? "" : "active") Tất cả
-      each category in (layoutProductsCategory || []).filter(c => c.status != "inactive")
-        a.chip(href=`/product/${category.slug}`, class=activeSlug == category.slug ? "active" : "") #{category.title}
+    - const current = categories.find(c => c.slug === activeSlug)
+    .cat-banner.mb-3
+      if current && current.thumbnail
+        img(src=current.thumbnail, alt="")
+      .cat-banner-text
+        span.cat-banner-icon
+          i.fas(class=current ? current.icon : "fa-border-all")
+        div
+          h1 #{pageTitle}
+          p #{products.length} sản phẩm
 
-    .d-flex.flex-wrap.justify-content-between.align-items-center.gap-2.mb-3
-      div
-        h1.section-title.mb-0 #{pageTitle}
-        small.text-muted #{products.length} sản phẩm
+    nav.cat-rail.mb-4(aria-label="Danh mục")
+      a.cat-pill(href="/product", class=activeSlug ? "" : "active")
+        span.cat-photo
+          i.fas.fa-border-all
+        span.cat-name Tất cả
+        small #{total}
+      each category in categories
+        a.cat-pill(href=`/product/${category.slug}`, class=activeSlug == category.slug ? "active" : "")
+          span.cat-photo
+            if category.thumbnail
+              img(src=category.thumbnail, alt="")
+            else
+              i.fas(class=category.icon)
+          span.cat-name #{category.title}
+          small #{category.count}
+
+    .d-flex.justify-content-end.mb-3
       form(method="GET")
         select.form-select(name="sort", aria-label="Sắp xếp", data-autosubmit)
           each option in [["", "Mới nhất"], ["price-asc", "Giá tăng dần"], ["price-desc", "Giá giảm dần"], ["discount", "Giảm nhiều nhất"]]
